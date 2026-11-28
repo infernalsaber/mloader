@@ -49,7 +49,6 @@ def _sec_ch_ua(major: int) -> str:
 
 
 def random_browser_headers() -> Dict[str, str]:
-    """Headers of a randomly picked recent desktop Chrome."""
     major, platform = random.choice(CHROME_PROFILES)
     return {
         "User-Agent": (
