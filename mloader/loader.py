@@ -54,8 +54,6 @@ class MangaLoader:
         session.mount("http://", CurlCffiAdapter())
         session.mount("https://", CurlCffiAdapter())
         self.session = session
-        # One browser identity per run: switching mid-session looks odder
-        # than staying on one
         self.session.headers.update(random_browser_headers())
         self.session.headers.update(
             {
@@ -101,9 +99,6 @@ class MangaLoader:
         max_chapter: int,
         last_chapter: bool = False,
     ) -> MangaList:
-        # mloader allows you to mix chapters and titles(collections of chapters)
-        # This method tries to merge them while trying to avoid unnecessary
-        # http requests
         if not any((title_ids, chapter_ids)):
             raise ValueError("Expected at least one title or chapter id")
         title_ids = set(title_ids or [])
@@ -238,8 +233,6 @@ class MangaLoader:
                                             exporter.add_image(image_blob, image_index)
                                         next_to_write += 1
                             except BaseException:
-                                # Don't keep downloading the rest of a
-                                # chapter that already failed
                                 executor.shutdown(wait=False, cancel_futures=True)
                                 raise
 

@@ -123,7 +123,6 @@ message LastPage {
     Popup movie_reward = 8;
 }
 
-// MangaPage
 message MangaPage {
     string image_url = 1;
     uint32 width = 2;
@@ -132,7 +131,6 @@ message MangaPage {
     string encryption_key = 5;
 }
 
-// Page
 message Page {
     MangaPage manga_page = 1;
     BannerList banner_list = 2;
@@ -145,7 +143,6 @@ message Sns {
     string url = 2;
 }
 
-// MangaViewer
 message MangaViewer {
     repeated Page pages = 1;
     uint32 chapter_id = 2;

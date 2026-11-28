@@ -28,8 +28,8 @@ setup(
     python_requires=">=3.10",
     install_requires=[
         "Click>=6.2",
-        "protobuf~=3.6",
-        "requests>=2",
+        "protobuf>=7.35.1,<8",
+        "requests>=2.33.0",
         "curl-adapter~=1.2.1",
     ],
     license=about["__license__"],
