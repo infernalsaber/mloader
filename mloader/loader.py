@@ -2,7 +2,7 @@ import logging
 from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import lru_cache
-from itertools import chain, count
+from itertools import count
 from typing import Union, Dict, Set, Collection, Optional, Callable
 import uuid
 from curl_adapter import CurlCffiAdapter
@@ -61,8 +61,9 @@ class MangaLoader:
             }
         )
 
-    def _decrypt_image(self, url: str, encryption_hex: str) -> bytearray:
-        resp = self.session.get(url)
+    def _decrypt_image(self, url: str, encryption_hex: str, viewer_token: str) -> bytearray:
+        # Token must come from the same viewer response as the url, else 403
+        resp = self.session.get(url, headers={"Plus-Vw-Token": viewer_token})
         # Don't save an error page as an image once retries run out
         resp.raise_for_status()
         data = resp.content
@@ -75,7 +76,7 @@ class MangaLoader:
     @lru_cache(None)
     def _load_pages(self, chapter_id: Union[str, int]) -> MangaViewer:
         resp = self.session.get(
-            f"{self._api_url}/api/manga_viewer",
+            f"{self._api_url}/api/manga_viewer_v3",
             params={
                 "chapter_id": chapter_id,
                 "split": "yes" if self.split else "no",
@@ -87,7 +88,7 @@ class MangaLoader:
     @lru_cache(None)
     def _get_title_details(self, title_id: Union[str, int]) -> TitleDetailView:
         resp = self.session.get(
-            f"{self._api_url}/api/title_detailV3", params={"title_id": title_id}
+            f"{self._api_url}/api/title_detailV4", params={"title_id": title_id}
         )
         return Response.FromString(resp.content).success.title_detail_view
 
@@ -123,12 +124,10 @@ class MangaLoader:
         for tid in title_ids:
             details = self._get_title_details(tid)
             mangas[tid] = [
-                chapter_meta(chapter.chapter_id, chapter.name)
-                # Skipping mid_chapter_list, since it contains unavailable chapters
-                for chapter in chain.from_iterable(
-                    chain(group.first_chapter_list, group.last_chapter_list)
-                    for group in details.chapter_list_group
-                )
+                chapter_meta(item.chapter.chapter_id, item.chapter.name)
+                # Skipping hidden_chapters, since they are unavailable
+                for item in details.chapter_list
+                if item.HasField("chapter")
             ]
 
         for tid in mangas:
@@ -212,6 +211,7 @@ class MangaLoader:
                                     self._decrypt_image,
                                     page.image_url,
                                     page.encryption_key,
+                                    viewer.viewer_token,
                                 )
                                 futures[future] = (page_number, page_index)
 
