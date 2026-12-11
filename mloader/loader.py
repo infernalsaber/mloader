@@ -29,15 +29,6 @@ log = logging.getLogger()
 
 MangaList = Dict[int, Set[int]]  # Title ID: Set[Chapter ID]
 
-try:
-    WORKERS = int(os.getenv("MAX_WORKERS", 8))
-except (TypeError, ValueError):
-    log.warning("Invalid worker count, reverting to default (8)")
-    WORKERS = 8
-if WORKERS < 1 or WORKERS > 8:
-    log.warning("Invalid worker count, reverting to default (8)")
-    WORKERS = 8
-
 
 class MangaLoader:
     def __init__(
@@ -49,6 +40,21 @@ class MangaLoader:
         self.exporter = exporter
         self.quality = quality
         self.split = split
+        try:
+            self.workers = int(os.getenv("MAX_WORKERS", 8))
+        except (TypeError, ValueError):
+            log.warning("Invalid worker count, reverting to default (8)")
+            self.workers = 8
+        if self.workers < 1:
+            log.warning("Invalid worker count, reverting to default (8)")
+            self.workers = 8
+        elif self.workers > 32:
+            log.warning(f"{self.workers} workers requested, capping to 32")
+            self.workers = 32
+        elif self.workers > 8:
+            log.warning(f"Running with {self.workers} workers")
+        if self.workers > 8:
+            log.warning("Too many workers may lead to throttling from MangaPlus")
         self._api_url = os.getenv("MANGAPLUS_URL") or "https://jumpg-webapi.tokyo-cdn.com"
         session = CustomSession()
         session.mount("http://", CurlCffiAdapter())
@@ -186,7 +192,7 @@ class MangaLoader:
                         completed_images = {}
                         next_to_write = 0
 
-                        with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+                        with ThreadPoolExecutor(max_workers=self.workers) as executor:
                             for page_number, (page_index, page) in enumerate(
                                 zip(page_counter, pages)
                             ):

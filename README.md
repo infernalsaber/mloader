@@ -74,9 +74,9 @@ Options:
 
 ## ✨ What's new
 
-- **It works** : Compatible with updated platform APIs
-- **Speed**: With multiple workers and rotating ua, faster downloads
-- **Resilience**: More resistant to site hiccups, [configurable](#-optional-settings)
+- **It works**: Up to date with Manga Plus APIs
+- **Speed**: 8x faster per chapter on average, using parallel downloads and faster image decryption
+- **Resilience**: Mimics modern browsers, safer downloads, and handles site hiccups better. [Configurable](#-optional-settings)
 
 ### 🔧 Optional settings
 
@@ -84,6 +84,6 @@ Both are environment variables, for example `MAX_WORKERS=4 mloader <url>`.
 
 | Setting         | What it does                                  | Default        |
 | --------------- | --------------------------------------------- | -------------- |
-| `MAX_WORKERS`   | How many pages to download at once (1 to 8)   | `8`            |
+| `MAX_WORKERS`   | How many pages to download at once (1 to 32)  | `8`            |
 | `MANGAPLUS_URL` | Server address to use if MANGA Plus moves it  | current server |
 

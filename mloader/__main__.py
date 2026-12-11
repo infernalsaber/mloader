@@ -13,20 +13,29 @@ from mloader.loader import MangaLoader
 log = logging.getLogger()
 
 
+class WarningColorFormatter(logging.Formatter):
+    """Colours warning lines yellow when writing to a terminal."""
+
+    def format(self, record):
+        line = super().format(record)
+        if record.levelno == logging.WARNING and sys.stdout.isatty():
+            return click.style(line, fg="yellow")
+        return line
+
+
 def setup_logging():
     for logger in ("requests", "urllib3"):
         logging.getLogger(logger).setLevel(logging.WARNING)
-    handlers = [logging.StreamHandler(sys.stdout)]
-    logging.basicConfig(
-        handlers=handlers,
-        format=(
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(
+        WarningColorFormatter(
             "{asctime:^} | {levelname: ^8} | "
-            "{filename: ^14} {lineno: <4} | {message}"
-        ),
-        style="{",
-        datefmt="%d.%m.%Y %H:%M:%S",
-        level=logging.INFO,
+            "{filename: ^14} {lineno: <4} | {message}",
+            style="{",
+            datefmt="%d.%m.%Y %H:%M:%S",
+        )
     )
+    logging.basicConfig(handlers=[handler], level=logging.INFO)
 
 
 setup_logging()
