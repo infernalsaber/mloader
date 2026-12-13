@@ -37,6 +37,15 @@ message ChapterGroup {
     repeated Chapter last_chapter_list = 4;
 }
 
+message HiddenChapters {
+    repeated Chapter chapters = 1;
+}
+
+message ChapterListItem {
+    Chapter chapter = 1;
+    HiddenChapters hidden_chapters = 2;
+}
+
 message Comment {
     uint32 id = 1;
     uint32 index = 2;
@@ -154,6 +163,7 @@ message MangaViewer {
     bool is_vertical_only = 8;
     uint32 title_id = 9;
     bool start_from_right = 10;
+    string viewer_token = 19;
 }
 
 message Title {
@@ -186,6 +196,7 @@ message TitleDetailView {
     bool chapters_descending = 17;
     uint32 number_of_views = 18;
     repeated ChapterGroup chapter_list_group = 28;
+    repeated ChapterListItem chapter_list = 47;
 }
 
 message SuccessResult {
